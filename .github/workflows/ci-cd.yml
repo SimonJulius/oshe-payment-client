@@ -1,4 +1,4 @@
-name: CI and AfeesHost deploy
+name: OSHEPAY CLIENT DEPLOYMENT PIPELINE
 
 on:
   pull_request:
