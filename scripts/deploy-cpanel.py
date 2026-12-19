@@ -7,6 +7,26 @@ from urllib.parse import urlencode
 from uuid import uuid4
 
 
+def read_result(connection, operation):
+    response = connection.getresponse()
+    payload = response.read()
+    if response.status in (401, 403) or b"<title>cpanel login" in payload.lower():
+        raise SystemExit(
+            f"{operation}: cPanel did not accept API authentication. "
+            "Check that the token is active and belongs to the configured cPanel user."
+        )
+    if response.status != 200:
+        raise SystemExit(f"{operation}: cPanel returned HTTP {response.status}.")
+    try:
+        result = json.loads(payload)["result"]
+    except (ValueError, KeyError, TypeError):
+        result = None
+    if not isinstance(result, dict):
+        content_type = response.getheader("Content-Type", "unknown")
+        raise SystemExit(f"{operation}: expected a UAPI result, received {content_type}.")
+    return result
+
+
 def upload(connection, authorization, directory, files):
     boundary = uuid4().hex
     body = bytearray()
@@ -35,15 +55,7 @@ def upload(connection, authorization, directory, files):
             "Accept": "application/json",
         },
     )
-    response = connection.getresponse()
-    payload = response.read()
-    if response.status != 200:
-        raise SystemExit(f"cPanel upload failed for {directory} (HTTP {response.status}).")
-    try:
-        result = json.loads(payload)["result"]
-    except (ValueError, KeyError, TypeError):
-        raise SystemExit("cPanel did not return a UAPI result. Check the host and API token.") from None
-
+    result = read_result(connection, f"Upload to {directory}")
     data = result.get("data") or {}
     if result.get("status") != 1 or data.get("succeeded") != len(files) or data.get("failed"):
         raise SystemExit(f"cPanel could not upload all {len(files)} files to {directory}.")
@@ -65,10 +77,21 @@ def main():
         if not any(path.is_file() for path in folder.rglob("*")):
             raise SystemExit(f"No deployable files found in {folder}")
     document_root = PurePosixPath(os.environ.get("CPANEL_DOCUMENT_ROOT") or "public_html")
-    authorization = f'cpanel {os.environ["CPANEL_USER"]}:{os.environ["CPANEL_TOKEN"]}'
+    username = os.environ["CPANEL_USER"].strip()
+    token = os.environ["CPANEL_TOKEN"].strip()
+    authorization = f"cpanel {username}:{token}"
 
     connection = HTTPSConnection(os.environ["CPANEL_HOST"], port=2083, timeout=60)
     try:
+        connection.request(
+            "GET",
+            "/execute/Variables/get_user_information",
+            headers={"Authorization": authorization, "Accept": "application/json"},
+        )
+        if read_result(connection, "Authentication check").get("status") != 1:
+            raise SystemExit("cPanel returned a UAPI error during the authentication check.")
+        print("cPanel API authentication verified.")
+
         for folder in folders:
             for directory, _, names in os.walk(folder):
                 if names:
