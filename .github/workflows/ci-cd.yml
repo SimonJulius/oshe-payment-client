@@ -1,0 +1,55 @@
+name: CI and AfeesHost deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oshepay-ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn check
+      - uses: actions/upload-artifact@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: oshepay-dist
+          path: dist/
+          if-no-files-found: error
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: oshepay-dist
+          path: dist/
+      - name: Publish static site over FTPS
+        run: python3 scripts/deploy-ftps.py
+        env:
+          FTPS_HOST: ${{ vars.AFEESHOST_FTPS_HOST }}
+          FTPS_PORT: ${{ vars.AFEESHOST_FTPS_PORT }}
+          FTPS_USER: ${{ secrets.AFEESHOST_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AFEESHOST_FTPS_PASSWORD }}
