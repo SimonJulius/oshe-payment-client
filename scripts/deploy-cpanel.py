@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from uuid import uuid4
 
 
-def read_result(connection, operation):
+def read_result(connection, operation, token):
     response = connection.getresponse()
     payload = response.read()
     if response.status in (401, 403) or b"<title>cpanel login" in payload.lower():
@@ -18,16 +18,33 @@ def read_result(connection, operation):
     if response.status != 200:
         raise SystemExit(f"{operation}: cPanel returned HTTP {response.status}.")
     try:
-        result = json.loads(payload)["result"]
-    except (ValueError, KeyError, TypeError):
-        result = None
-    if not isinstance(result, dict):
+        envelope = json.loads(payload)
+    except (ValueError, UnicodeError):
+        envelope = None
+    if not isinstance(envelope, dict):
         content_type = response.getheader("Content-Type", "unknown")
-        raise SystemExit(f"{operation}: expected a UAPI result, received {content_type}.")
+        raise SystemExit(f"{operation}: expected a JSON object, received {content_type}.")
+
+    result = envelope.get("result")
+    if not isinstance(result, dict):
+        result = envelope
+    if result.get("status") in (1, "1"):
+        return result
+
+    # Gateway errors may arrive outside the UAPI result, including with HTTP 200.
+    for section in (result, envelope.get("metadata"), envelope.get("cpanelresult")):
+        if isinstance(section, dict):
+            for key in ("errors", "error", "reason", "message"):
+                if section.get(key):
+                    detail = " ".join(str(section[key]).replace(token, "[redacted]").split())
+                    raise SystemExit(f"{operation}: {detail[:300]}")
+    if "status" not in result:
+        fields = ", ".join(sorted(envelope)).replace(token, "[redacted]")
+        raise SystemExit(f"{operation}: unrecognized cPanel JSON fields: {fields[:200]}.")
     return result
 
 
-def upload(connection, authorization, directory, files):
+def upload(connection, authorization, token, directory, files):
     boundary = uuid4().hex
     body = bytearray()
     for index, file in enumerate(files):
@@ -55,9 +72,9 @@ def upload(connection, authorization, directory, files):
             "Accept": "application/json",
         },
     )
-    result = read_result(connection, f"Upload to {directory}")
+    result = read_result(connection, f"Upload to {directory}", token)
     data = result.get("data") or {}
-    if result.get("status") != 1 or data.get("succeeded") != len(files) or data.get("failed"):
+    if result.get("status") not in (1, "1") or data.get("succeeded") != len(files) or data.get("failed"):
         raise SystemExit(f"cPanel could not upload all {len(files)} files to {directory}.")
     print(f"Uploaded {len(files)} file(s) to {directory}.")
 
@@ -88,7 +105,7 @@ def main():
             "/execute/Variables/get_user_information",
             headers={"Authorization": authorization, "Accept": "application/json"},
         )
-        if read_result(connection, "Authentication check").get("status") != 1:
+        if read_result(connection, "Authentication check", token).get("status") not in (1, "1"):
             raise SystemExit("cPanel returned a UAPI error during the authentication check.")
         print("cPanel API authentication verified.")
 
@@ -97,8 +114,8 @@ def main():
                 if names:
                     path = Path(directory)
                     destination = document_root / path.relative_to(build).as_posix()
-                    upload(connection, authorization, destination, [path / name for name in sorted(names)])
-        upload(connection, authorization, document_root, [entrypoint])
+                    upload(connection, authorization, token, destination, [path / name for name in sorted(names)])
+        upload(connection, authorization, token, document_root, [entrypoint])
     finally:
         connection.close()
 
