@@ -46,10 +46,10 @@ jobs:
         with:
           name: oshepay-dist
           path: dist/
-      - name: Publish static site over FTPS
-        run: python3 scripts/deploy-ftps.py
+      - name: Publish static site through cPanel HTTPS
+        run: python3 scripts/deploy-cpanel.py
         env:
-          FTPS_HOST: ${{ vars.AFEESHOST_FTPS_HOST }}
-          FTPS_PORT: ${{ vars.AFEESHOST_FTPS_PORT }}
-          FTPS_USER: ${{ secrets.AFEESHOST_FTPS_USER }}
-          FTPS_PASSWORD: ${{ secrets.AFEESHOST_FTPS_PASSWORD }}
+          CPANEL_HOST: ${{ vars.AFEESHOST_CPANEL_HOST }}
+          CPANEL_USER: ${{ vars.AFEESHOST_CPANEL_USER }}
+          CPANEL_DOCUMENT_ROOT: ${{ vars.AFEESHOST_CPANEL_DOCUMENT_ROOT }}
+          CPANEL_TOKEN: ${{ secrets.AFEESHOST_CPANEL_TOKEN }}

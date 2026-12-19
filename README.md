@@ -32,23 +32,22 @@ GitHub Actions runs `yarn check` on pull requests and pushes to `main`.
 Successful builds from `main` deploy to the `production` environment.
 The workflow can also be run manually from `main`.
 
-1. In AfeesHost cPanel, create a dedicated FTP account rooted at the portal
-   domain's document root. Confirm the server hostname and port for
-   **explicit FTP over TLS** with AfeesHost. Use the hostname on the server's
-   TLS certificate.
-2. In GitHub, create a `production` environment and add these settings.
+1. In AfeesHost cPanel, open **Manage API Tokens** and create a dedicated
+   token for GitHub Actions. Standard cPanel API tokens have the same
+   permissions as the cPanel account that created them.
+2. In GitHub, open the `production` environment and add these settings.
 
    | Setting | Type | Value |
    | --- | --- | --- |
-   | `AFEESHOST_FTPS_HOST` | Variable | FTPS server hostname |
-   | `AFEESHOST_FTPS_PORT` | Variable | FTPS port, defaults to `21` |
-   | `AFEESHOST_FTPS_USER` | Secret | Dedicated FTP account username |
-   | `AFEESHOST_FTPS_PASSWORD` | Secret | Dedicated FTP account password |
+   | `AFEESHOST_CPANEL_HOST` | Variable | cPanel server hostname, such as `usvip2.afeeshost.com` |
+   | `AFEESHOST_CPANEL_USER` | Variable | cPanel account username, such as `oshepayc` |
+   | `AFEESHOST_CPANEL_DOCUMENT_ROOT` | Variable | Portal document root relative to the account home, defaults to `public_html` |
+   | `AFEESHOST_CPANEL_TOKEN` | Secret | cPanel API token |
 
 3. Run **CI and AfeesHost deploy** from the Actions tab on `main` and
    verify the portal at its HTTPS URL.
 
-The workflow publishes the built frontend to the FTP account's root and
+The workflow publishes the built frontend to the document root over HTTPS on port 2083 and
 uploads `index.html` after its assets. It keeps older hashed assets on the
 server so browsers with a previous page can still load them.
 
