@@ -1,9 +1,24 @@
 @import "tailwindcss";
+@import "./assets/styles/components.css";
 
 @config "../tailwind.config.ts";
+
+:root {
+  --color-ink: #160e36;
+  --color-muted: #494062;
+  --color-control-border: #ded5eb;
+  --control-radius: clamp(.55rem, .72vw, 1rem);
+  --control-height: clamp(3rem, 3.8vw, 5rem);
+}
 
 @layer base {
   body {
     @apply bg-brand-white text-brand-dark antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid;
+    @apply outline-brand-primary;
+    outline-offset: 3px;
   }
 }

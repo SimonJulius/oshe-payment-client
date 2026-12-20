@@ -1,0 +1,53 @@
+.login-form {
+  display: grid;
+  gap: clamp(1.05rem, 1.18vw, 1.65rem);
+}
+
+.login-form__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-top: -.2rem;
+  margin-bottom: clamp(.3rem, .65vw, .85rem);
+  font-size: clamp(.875rem, 1.05vw, 1.25rem);
+}
+
+.login-form > [role='status']:empty { position: absolute; }
+.login-form__notice {
+  color: var(--color-muted);
+  font-size: .875rem;
+}
+
+.login-footer__mobile-label { display: none; }
+
+@media (min-width: 851px) and (max-height: 850px) {
+  .login-form { gap: .875rem; }
+  .login-form .field { gap: .4rem; font-size: clamp(1rem, 2.2svh, 1.25rem); }
+  .login-form__options { margin-block: 0 .25rem; }
+}
+
+@media (max-width: 850px) {
+  .login-form { gap: 19px; }
+  .login-form .field { gap: 8px; font-size: 15.5px; line-height: 20px; }
+  .login-form .field input { font-size: 16px; padding-inline: 16px; }
+  .login-form .field__control { border-width: 1.5px; }
+  .login-form .field__icon { margin-inline-start: 17px; }
+  .login-form .field__action { padding-inline: 17px; }
+  .login-form .field svg { width: 18px; height: 18px; }
+
+  .login-form__options {
+    gap: .25rem .5rem;
+    margin-block: -4px 2px;
+    font-size: 13px;
+  }
+
+  .login-form__options .checkbox { gap: 12px; }
+  .login-form__options .checkbox input { width: 22px; height: 22px; }
+  .login-form > .button--primary { min-height: 50px; font-size: 16px; }
+  .login-footer__desktop-label { display: none; }
+  .login-footer__mobile-label { display: inline; }
+}
+
+.login-form:dir(rtl) input[type="email"] { text-align: right; }

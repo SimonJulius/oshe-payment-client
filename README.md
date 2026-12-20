@@ -2,8 +2,8 @@
 
 React and TypeScript frontend for the shared portal at `oshepay.com.ng`. The
 backend's authenticated membership will determine whether a user enters the
-OshePay back office or a merchant workspace. The starter currently renders
-a localized portal shell. Authentication integration is pending.
+OshePay back office or a merchant workspace. The client renders
+a localized sign-in page at the portal root and at /login. Authentication integration is pending.
 
 ## Development
 
@@ -25,6 +25,8 @@ Tailwind CSS theme colors live in `tailwind.config.ts`, loaded from
 `src/index.css` via `@config`. The supplied web logos and
 icons used by the portal live in `public/brand`. The application root provides
 a TanStack Query client for future API queries and mutations.
+
+See [Authentication component design](docs/authentication-design.md) for the layout and component map.
 
 ## AfeesHost deployment
 
@@ -48,12 +50,12 @@ The workflow can also be run manually from `main`.
    verify the portal at its HTTPS URL.
 
 The workflow publishes the built frontend to the document root over HTTPS on port 2083 and
-uploads `index.html` after its assets. It keeps older hashed assets on the
+uploads `index.html` after its assets. Direct visits to `/login` require the host to serve `index.html` as the SPA fallback. It keeps older hashed assets on the
 server so browsers with a previous page can still load them.
 
 ## Languages
 
-English is the fallback and French is included as a second locale. The
+English is the fallback. English and French use LTR, and Arabic uses RTL. The
 browser language sets the initial choice when supported. The language
 selector saves the user's preference locally. Translation catalogs live in
-`src/i18n/locales`.
+`src/shared/i18n/locales, with auth and layout catalogs next to their features`.

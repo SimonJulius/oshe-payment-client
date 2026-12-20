@@ -1,0 +1,17 @@
+{
+  "showcaseTitle": "Les paiements,\nsous votre contrôle.",
+  "showcaseDescription": "Connectez-vous à votre espace OshePay.",
+  "title": "Bon retour",
+  "description": "Accédez à votre compte pour gérer vos paiements, vos règlements et plus encore.",
+  "email": "Adresse e-mail",
+  "password": "Mot de passe",
+  "passwordPlaceholder": "Saisissez votre mot de passe",
+  "rememberMe": "Se souvenir de moi",
+  "forgotPassword": "Mot de passe oublié ?",
+  "signIn": "Se connecter",
+  "newToOshePay": "Nouveau sur OshePay ?",
+  "needAccess": "Besoin d’un accès ?",
+  "contactAdministrator": "Contactez votre administrateur",
+  "signInUnavailable": "La connexion est actuellement indisponible.",
+  "recoveryUnavailable": "La réinitialisation du mot de passe est actuellement indisponible. Contactez votre administrateur."
+}

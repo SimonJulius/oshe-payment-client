@@ -1,0 +1,17 @@
+{
+  "showcaseTitle": "Payments,\nin your control.",
+  "showcaseDescription": "Sign in to your OshePay workspace.",
+  "title": "Welcome back",
+  "description": "Access your account to manage payments, settlements and more.",
+  "email": "Email address",
+  "password": "Password",
+  "passwordPlaceholder": "Enter your password",
+  "rememberMe": "Remember me",
+  "forgotPassword": "Forgot password?",
+  "signIn": "Sign in",
+  "newToOshePay": "New to OshePay?",
+  "needAccess": "Need access?",
+  "contactAdministrator": "Contact your administrator",
+  "signInUnavailable": "Sign-in is currently unavailable.",
+  "recoveryUnavailable": "Password recovery is currently unavailable. Contact your workspace administrator for help."
+}

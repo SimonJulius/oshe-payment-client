@@ -1,0 +1,17 @@
+{
+  "showcaseTitle": "مدفوعاتك،\nتحت سيطرتك.",
+  "showcaseDescription": "سجّل الدخول إلى مساحة عملك على OshePay.",
+  "title": "مرحبًا بعودتك",
+  "description": "ادخل إلى حسابك لإدارة المدفوعات والتسويات والمزيد.",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "passwordPlaceholder": "أدخل كلمة المرور",
+  "rememberMe": "تذكّرني",
+  "forgotPassword": "هل نسيت كلمة المرور؟",
+  "signIn": "تسجيل الدخول",
+  "newToOshePay": "هل أنت جديد على OshePay؟",
+  "needAccess": "هل تحتاج إلى صلاحية الوصول؟",
+  "contactAdministrator": "تواصل مع المسؤول",
+  "signInUnavailable": "تسجيل الدخول غير متاح حاليًا.",
+  "recoveryUnavailable": "استعادة كلمة المرور غير متاحة حاليًا. تواصل مع مسؤول مساحة عملك للحصول على المساعدة."
+}

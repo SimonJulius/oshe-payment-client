@@ -7,6 +7,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    coverage: { include: ['src/App.tsx', 'src/i18n/index.ts'] },
+    coverage: { include: ['src/{core,modules,shared}/**/*.{ts,tsx}'] },
   },
 })
